@@ -184,6 +184,17 @@ check('book +1 for new word', after.book === before.book + 1);
 board = await readBoard(page);
 check('used positions now hold secondary tiles', sol.idx.every((i) => board[i].kind === 'secondary'));
 check('other positions untouched', board.filter((t) => t.kind === 'primary').length === 36 - sol.score);
+// regression: a freshly spawned (risen) tile must also turn into a faint ghost when picked
+await tapCell(page, sol.idx[0]);
+await sleep(250);
+const spawnedGhost = await page.locator('.grid .cell').nth(sol.idx[0]).evaluate((c) => {
+  const cs = getComputedStyle(c.querySelector('img'));
+  return { picked: c.querySelector('.tile').classList.contains('picked'), opacity: Number(cs.opacity) };
+});
+check('freshly spawned tile becomes a faint ghost when picked', spawnedGhost.picked && spawnedGhost.opacity < 0.3, JSON.stringify(spawnedGhost));
+await page.locator('.sel-tile').nth(0).tap();
+await sleep(300);
+check('returned spawned tile is fully visible again', Number(await page.locator('.grid .cell').nth(sol.idx[0]).evaluate((c) => getComputedStyle(c.querySelector('img')).opacity)) > 0.95);
 
 // repeated word in same round
 const rep = solve(board, new Set(), { avoid: new Set() });

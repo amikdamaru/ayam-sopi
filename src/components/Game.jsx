@@ -133,6 +133,8 @@ export default function Game({ store, audio, storageKind }) {
     const rect = gridRef.current?.cellRect(index);
     if (store.select(id)) {
       if (rect) flyFrom.current.set(id, rect);
+      // a picked tile is no longer "new": returning it must not replay the rise-in entrance
+      setSpawned((prev) => { if (!prev.has(id)) return prev; const n = new Set(prev); n.delete(id); return n; });
       audio.play('tap', store.getState().selected.length - 1);
     }
   }, [store, audio, onDeselect]);

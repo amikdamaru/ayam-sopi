@@ -438,7 +438,9 @@ img { -webkit-user-drag: none; }
   outline: 2.5px dashed rgba(165, 82, 27, 0.4);
   outline-offset: -4px;
 }
-.tile.rise img { animation: rise-in 0.32s cubic-bezier(.25, 1.4, .5, 1) 0.3s both; }
+/* "backwards": hold the start state only during the delay; afterwards normal styles (e.g. picked ghost) apply */
+.tile.rise img { animation: rise-in 0.32s cubic-bezier(.25, 1.4, .5, 1) 0.3s backwards; }
+.tile.rise.picked img { animation: none; }
 @keyframes rise-in {
   0% { transform: translateY(65%) scale(0.55); opacity: 0; }
   100% { transform: none; opacity: 1; }
