@@ -6,6 +6,7 @@ import { createLetterGenerator } from '../src/game/letters.js';
 import { findPlayableWord, createRoundTiles, replaceWithSecondary, makePlayable } from '../src/game/board.js';
 import { validateSubmission, normalizeWord } from '../src/game/words.js';
 import { createTimer } from '../src/game/timer.js';
+import { TIMER_MS as T } from '../src/config.js';
 import { createIdbStorage, createMemoryStorage } from '../src/services/storage.js';
 import { createGameStore } from '../src/game/store.js';
 
@@ -136,14 +137,14 @@ describe('B. grid generation', () => {
 });
 
 describe('timer', () => {
-  it('counts down from 3 s and expires once', () => {
+  it('counts down from the full duration and expires once', () => {
     const c = fakeClock();
     let fired = 0;
     const t = createTimer({ now: c.now, schedule: c.schedule, cancel: c.cancel, onExpire: () => fired++ });
     t.restart();
     c.advance(1000);
-    expect(t.getRemaining()).toBe(2000);
-    c.advance(2000);
+    expect(t.getRemaining()).toBe(T - 1000);
+    c.advance(T - 1000);
     expect(fired).toBe(1);
     c.advance(5000);
     expect(fired).toBe(1);
@@ -155,10 +156,10 @@ describe('timer', () => {
     // simulate a blocked main thread: time moves without callbacks running
     const lateNow = c.now() + 2500;
     const t2 = createTimer({ now: () => lateNow, schedule: c.schedule, cancel: c.cancel });
-    t.restart(); expect(t.getRemaining()).toBe(3000);
-    expect(t2.getRemaining()).toBe(3000);
+    t.restart(); expect(t.getRemaining()).toBe(T);
+    expect(t2.getRemaining()).toBe(T);
   });
-  it('pause freezes, restart gives a full 3 s', () => {
+  it('pause freezes, restart gives a full bar', () => {
     const c = fakeClock();
     let fired = 0;
     const t = createTimer({ now: c.now, schedule: c.schedule, cancel: c.cancel, onExpire: () => fired++ });
@@ -166,7 +167,7 @@ describe('timer', () => {
     c.advance(60000);
     expect(fired).toBe(0);
     t.restart();
-    expect(t.getRemaining()).toBe(3000);
+    expect(t.getRemaining()).toBe(T);
   });
 });
 
@@ -205,7 +206,7 @@ describe('store gameplay', () => {
     const r = store.submit();
     expect(r.ok).toBe(true);
     const s = store.getState();
-    expect(timer.getRemaining()).toBe(3000);
+    expect(timer.getRemaining()).toBe(T);
     expect(s.primaryDestroyed).toBe(4);
     expect(s.tiles.slice(0, 4).every((t) => t.kind === 'secondary')).toBe(true);
     expect(s.tiles.slice(0, 4).every((t) => !ids.includes(t.id))).toBe(true);
@@ -239,7 +240,7 @@ describe('store gameplay', () => {
     typeIds(store, ids);
     const r = store.submit();
     expect(r.reason).toBe('no-primary');
-    expect(timer.getRemaining()).toBe(2000);
+    expect(timer.getRemaining()).toBe(T - 1000);
     expect(store.getState().selected).toEqual([]);
     expect(store.getState().tiles.slice(0, 4).map((t) => t.id)).toEqual(ids);
   });
@@ -250,7 +251,7 @@ describe('store gameplay', () => {
     clock.advance(500);
     typeIds(store, ids);
     expect(store.submit().reason).toBe('unknown');
-    expect(timer.getRemaining()).toBe(2500);
+    expect(timer.getRemaining()).toBe(T - 500);
     ids = plant(store, 'MEJA', 0);
     typeIds(store, ids);
     expect(store.submit().ok).toBe(true);
@@ -258,7 +259,7 @@ describe('store gameplay', () => {
     clock.advance(700);
     typeIds(store, ids);
     expect(store.submit().reason).toBe('used');
-    expect(timer.getRemaining()).toBe(2300);
+    expect(timer.getRemaining()).toBe(T - 700);
     expect(store.getState().primaryDestroyed).toBe(4);
   });
 
@@ -273,7 +274,7 @@ describe('store gameplay', () => {
     const { store, clock } = ctx;
     const ids = store.getState().tiles.map((t) => t.id);
     store.select(ids[0]);
-    clock.advance(3001);
+    clock.advance(T + 1);
     const s = store.getState();
     expect(s.status).toBe('gameover');
     expect(s.crown).toBe(0);
@@ -287,7 +288,7 @@ describe('store gameplay', () => {
     const ids = store.getState().tiles.map((t) => t.id);
     clock.advance(1000); store.select(ids[0]);
     clock.advance(1000); store.select(ids[1]);
-    expect(timer.getRemaining()).toBe(1000);
+    expect(timer.getRemaining()).toBe(T - 2000);
   });
 
   it('full round: 36 primaries -> 36 chicks -> stage clear -> crown +1 exactly once', async () => {
@@ -342,7 +343,7 @@ describe('store gameplay', () => {
     const ids = plant(store, 'MEJA', 0);
     typeIds(store, ids);
     store.submit();
-    clock.advance(3100);
+    clock.advance(T + 100);
     expect(store.getState().status).toBe('gameover');
     expect(store.getState().bookCount).toBe(1);
     expect(store.restartRound()).toBe(true);
@@ -361,7 +362,7 @@ describe('store gameplay', () => {
     store.onEvent((e) => events.push(e));
     const ids = plant(store, 'MEJA', 0);
     typeIds(store, ids); store.submit();
-    clock.advance(3100);
+    clock.advance(T + 100);
     store.restartRound();
     const old = events.find((e) => e.type === 'accepted').chicks;
     old.forEach((c) => expect(store.chickArrived(c.id)).toBe(false));
@@ -434,7 +435,7 @@ describe('I. IndexedDB persistence', () => {
     let storage = await createIdbStorage({ name });
     const c = fakeClock();
     let { store } = await makeStore({ storage, clock: c });
-    c.advance(3500);
+    c.advance(T + 500);
     expect(store.getState().status).toBe('gameover');
     await storage.flush(); storage.close();
     storage = await createIdbStorage({ name });

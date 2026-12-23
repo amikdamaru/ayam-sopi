@@ -87,7 +87,7 @@ export default function Game({ store, audio, storageKind }) {
     }
   }), [store, audio, flashMother, resetMother, showToast]);
 
-  // ---- background / foreground: pause the countdown, restart from 3 s on return
+  // ---- background / foreground: pause the countdown, restart from a full bar on return
   const panelRef = useRef(panel);
   panelRef.current = panel;
   useEffect(() => {

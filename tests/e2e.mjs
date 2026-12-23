@@ -56,7 +56,7 @@ async function tapCell(page, i) {
   const box = await page.locator('.grid .cell').nth(i).boundingBox();
   await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
 }
-/** the 3-second timer keeps running during slow scripted checks; restart the round if it ran out */
+/** the countdown keeps running during slow scripted checks; restart the round if it ran out */
 async function ensurePlaying(page) {
   if (await page.locator('.modal-over').count()) {
     await page.locator('.modal-over .btn-primary').tap();
@@ -65,7 +65,7 @@ async function ensurePlaying(page) {
   }
   return false;
 }
-/** background -> foreground restarts the countdown at a full 3 s (spec'd behaviour) */
+/** background -> foreground restarts the countdown at a full bar (spec'd behaviour) */
 async function freshTimer(page) {
   await ensurePlaying(page);
   await restartTimer(page);
@@ -270,7 +270,7 @@ check('LANJUTKAN: round 2 with 36 primary', (await text(page, '.pill-round')) ==
 check('book kept across rounds', (await book(page)) === bookAfterRound);
 
 // --------------------------------------------------- game over by timer
-await sleep(3300);
+await sleep(7300);
 check('game over modal when timer runs out', (await page.locator('.modal-over').count()) === 1);
 await page.screenshot({ path: `${OUT}/08-game-over.png` });
 check('game over: crown unchanged', (await crown(page)) === 1);
@@ -305,7 +305,7 @@ await page.evaluate(() => {
   Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
   document.dispatchEvent(new Event('visibilitychange'));
 });
-await sleep(3500);
+await sleep(7500);
 check('timer paused in background (no game over)', (await page.locator('.modal-over').count()) === 0);
 await page.evaluate(() => {
   Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });

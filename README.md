@@ -2,7 +2,7 @@
 
 Game susun kata bahasa Indonesia (Progressive Web App). Ambil huruf dari papan 6×6, susun menjadi
 kata KBBI, dan pecahkan 36 tile kuning untuk mengumpulkan 36 anak ayam, dengan batas waktu
-**3 detik per kata**.
+**7 detik per kata**.
 
 - Tanpa backend, tanpa login, tanpa API eksternal: seluruh gameplay berjalan di browser.
 - Kamus lokal: 47.260 kata dari *WordList::ID::KBBI* ([sumber & lisensi](data/kbbi/SOURCE.md)).
@@ -37,7 +37,7 @@ Hasil `dist/` bisa ditaruh di hosting statis HTTPS mana saja (mis. GitHub Pages,
 | Papan | 6×6, semua tile awal **primary** (kuning) |
 | Pemilihan | bebas dari posisi mana saja, urutan = urutan ketukan; ketuk huruf di bar atas untuk mengembalikan |
 | Kata valid | ≥ 3 huruf, ada di kamus, belum dipakai di ronde ini, memakai **≥ 1 tile kuning** |
-| Kata valid → | tile pecah, tiap tile kuning = 1 anak ayam, posisi kosong diisi tile **secondary** (ungu), timer kembali 3 detik |
+| Kata valid → | tile pecah, tiap tile kuning = 1 anak ayam, posisi kosong diisi tile **secondary** (ungu), timer kembali penuh (7 detik) |
 | Kata ditolak → | tile kembali ke tempatnya, induk ayam marah, timer **tidak** direset |
 | Timer 0 | Game Over (Mahkota tetap, Buku tetap) → ULANGI RONDE |
 | 36/36 anak ayam | Stage Clear, Mahkota +1 → LANJUTKAN |
@@ -45,7 +45,7 @@ Hasil `dist/` bisa ditaruh di hosting statis HTTPS mana saja (mis. GitHub Pages,
 | Buku | jumlah kata unik yang pernah berhasil dipakai (tersimpan langsung) |
 
 Saat aplikasi masuk background, atau panel Pengaturan/Buku dibuka, timer berhenti; saat kembali,
-timer mulai lagi dari 3 detik. Setelah seluruh 36 tile kuning pecah, timer berhenti sambil menunggu anak
+timer mulai lagi dari 7 detik. Setelah seluruh 36 tile kuning pecah, timer berhenti sambil menunggu anak
 ayam terakhir sampai ke induk.
 
 ## Struktur
@@ -100,7 +100,7 @@ tests/e2e.mjs                       uji end-to-end di Chrome sungguhan
 - Penulisan diantrekan berurutan; tiap penulisan adalah satu transaksi `kv` + `book`.
 - Status `cleared` dan Mahkota +1 ditulis dalam satu transaksi, jadi refresh tidak pernah menambah Mahkota dua kali.
 - Saat dibuka ulang: ronde, papan, kata terpakai, anak ayam, Mahkota, dan Buku dipulihkan; anak ayam
-  yang sedang terbang dianggap sudah sampai; timer mulai lagi dari 3 detik; Game Over/Stage Clear
+  yang sedang terbang dianggap sudah sampai; timer mulai lagi dari 7 detik; Game Over/Stage Clear
   ditampilkan kembali bila itu kondisi terakhirnya.
 - Pengaturan → *Reset seluruh progres* (dengan konfirmasi) menghapus semuanya.
 
