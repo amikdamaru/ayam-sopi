@@ -43,6 +43,7 @@ Syarat sekali saja: *Settings → Pages → Build and deployment → Source* = *
 | Kata valid | ≥ 3 huruf, ada di kamus, belum dipakai di ronde ini, memakai **≥ 1 tile kuning** |
 | Kata valid → | tile pecah, tiap tile kuning = 1 anak ayam, posisi kosong diisi tile **secondary** (ungu), timer kembali penuh (17 detik) |
 | Kata ditolak → | tile kembali ke tempatnya, induk ayam marah, timer **tidak** direset |
+| Awal level | timer penuh dan **belum berjalan** sampai pemain mengetuk huruf pertama (setelah MAIN, LANJUTKAN, ULANGI RONDE) |
 | Timer 0 | Game Over (Mahkota tetap, Buku tetap) → ULANGI RONDE |
 | 36/36 anak ayam | Stage Clear, Mahkota +1 → LANJUTKAN |
 | Mahkota | jumlah ronde yang berhasil diselesaikan; Ronde = Mahkota + 1 |

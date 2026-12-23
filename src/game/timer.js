@@ -37,6 +37,8 @@ export function createTimer({
     restart(ms = duration) { deadline = now() + ms; arm(); },
     /** Freeze the countdown (e.g. app in background). */
     pause() { if (deadline != null) { frozen = Math.max(0, deadline - now()); deadline = null; disarm(); } },
+    /** Full bar, not running (e.g. waiting for the player's first tap). */
+    reset(ms = duration) { deadline = null; frozen = ms; disarm(); },
     stop() { if (deadline != null) frozen = Math.max(0, deadline - now()); deadline = null; disarm(); },
     getRemaining() { return deadline != null ? Math.max(0, deadline - now()) : frozen; },
     isRunning() { return deadline != null; },

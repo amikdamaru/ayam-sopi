@@ -149,8 +149,8 @@ export default function Game({ store, audio, storageKind }) {
       <Header crown={s.crown} round={s.round} bookCount={s.bookCount} onSettings={() => openPanel('settings')} onBook={() => openPanel('book')} />
       <Yard ref={yardRef} chicks={s.chicksCollected} expression={mother.expr} exprKey={mother.key} />
       <ChickProgress collected={s.chicksCollected} />
-      <TimerBar timer={store.getTimer()} />
-      <SelectedBar tiles={selectedTiles} flyFrom={flyFrom} onDeselect={onDeselect} onSubmit={onSubmit} shakeKey={shakeKey} toast={toast} disabled={locked} />
+      <TimerBar timer={store.getTimer()} waiting={s.waitingForTap && s.status === 'playing'} />
+      <SelectedBar tiles={selectedTiles} waiting={s.waitingForTap && s.status === 'playing'} flyFrom={flyFrom} onDeselect={onDeselect} onSubmit={onSubmit} shakeKey={shakeKey} toast={toast} disabled={locked} />
       <Grid ref={gridRef} tiles={s.tiles} selected={s.selected} spawned={spawned} onPick={onPick} locked={locked} />
       <div className="fx-layer" ref={fxLayer} aria-hidden="true" />
 

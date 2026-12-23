@@ -5,7 +5,7 @@ import { StopwatchIcon } from './Icons.jsx';
  * Reads the deadline-based timer every animation frame and paints the bar directly
  * (no React re-render per frame, so re-renders can never touch the timer).
  */
-export default function TimerBar({ timer }) {
+export default function TimerBar({ timer, waiting }) {
   const fill = useRef(null);
   const wrap = useRef(null);
   useEffect(() => {
@@ -23,7 +23,7 @@ export default function TimerBar({ timer }) {
     return () => cancelAnimationFrame(raf);
   }, [timer]);
   return (
-    <div className="timer" ref={wrap}>
+    <div className={`timer ${waiting ? 'waiting' : ''}`} ref={wrap} title={waiting ? 'Timer mulai saat huruf pertama diketuk' : undefined}>
       <StopwatchIcon className="timer-icon" />
       <div className="bar timer-track" aria-label="Sisa waktu">
         <div className="bar-fill timer-fill" ref={fill} />

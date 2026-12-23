@@ -20,6 +20,7 @@ export function createGameStore({ dictionary, storage, timer, generator, random 
   let pending = new Map(); // chickId -> slot (animation in flight)
   let token = newToken();
   let active = false; // UI has started the game (timer allowed to run)
+  let waiting = false; // new level: the countdown starts with the player's first tile tap
   let state = null; // public immutable snapshot
   const listeners = new Set();
   const eventListeners = new Set();
@@ -38,6 +39,7 @@ export function createGameStore({ dictionary, storage, timer, generator, random 
       primaryDestroyed: round.primaryDestroyed,
       chicksCollected: round.chicksCollected,
       pendingChicks: pending.size,
+      waitingForTap: waiting,
       crown: profile.crown,
       bookCount: book.size,
       audio: profile.audio,
@@ -124,23 +126,30 @@ export function createGameStore({ dictionary, storage, timer, generator, random 
     getBookWords: () => [...book].sort(),
     getTimer: () => timer,
 
-    /** Called once the player pressed "MAIN" (and after returning from background). */
+    /** Player pressed "MAIN": the level is shown, the countdown waits for the first tap. */
     start() {
       active = true;
-      if (round.status === 'playing') timer.restart(TIMER_MS);
+      if (round.status === 'playing') armRound();
+      else publish();
     },
     pause() {
       active = false;
       timer.pause();
       if (round.status === 'playing') save();
     },
-    resume() { api.start(); },
+    /** Back from background / a panel: a running round restarts with a full bar;
+     *  a level still waiting for its first tap keeps waiting. */
+    resume() {
+      active = true;
+      if (round.status === 'playing' && !waiting) timer.restart(TIMER_MS);
+    },
     isActive: () => active,
 
     select(id) {
       if (round.status !== 'playing' || !active) return false;
       if (round.selected.includes(id)) return false;
       if (!round.tiles.some((t) => t.id === id)) return false;
+      if (waiting) { waiting = false; timer.restart(TIMER_MS); } // first tap starts the countdown
       round = { ...round, selected: [...round.selected, id] };
       save();
       publish();
@@ -231,7 +240,7 @@ export function createGameStore({ dictionary, storage, timer, generator, random 
       save();
       publish();
       emit({ type: 'round-start', round: round.round });
-      if (active) timer.restart(TIMER_MS);
+      armRound();
       return true;
     },
 
@@ -241,7 +250,7 @@ export function createGameStore({ dictionary, storage, timer, generator, random 
       save();
       publish();
       emit({ type: 'round-start', round: round.round });
-      if (active) timer.restart(TIMER_MS);
+      armRound();
       return true;
     },
 
@@ -260,9 +269,16 @@ export function createGameStore({ dictionary, storage, timer, generator, random 
       await storage.commit({ round: snapshotRound(), profile });
       publish();
       emit({ type: 'round-start', round: 1, reset: true });
-      if (active) timer.restart(TIMER_MS);
+      armRound();
     },
   };
+
+  /** New level on screen: full bar, countdown starts at the first tile tap. */
+  function armRound() {
+    waiting = true;
+    timer.reset(TIMER_MS);
+    publish();
+  }
 
   // test hooks (used by the unit tests to plant known letters)
   api.__setTilesForTest = (tiles) => { round = { ...round, tiles, selected: [] }; save(); publish(); };

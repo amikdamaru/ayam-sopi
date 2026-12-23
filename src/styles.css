@@ -287,6 +287,9 @@ img { -webkit-user-drag: none; }
 .timer-icon { height: clamp(24px, 4dvh, 36px); width: auto; flex: 0 0 auto; }
 .timer-track { flex: 1; height: clamp(12px, 2dvh, 18px); background: #d3c6bb; }
 .timer-fill { background: linear-gradient(#a8521c, #7d3410); }
+/* level not started yet: full bar, gently breathing, until the first tile tap */
+.timer.waiting .timer-fill { background: linear-gradient(#c87a3c, #a5521b); animation: wait-breathe 1.6s ease-in-out infinite; }
+@keyframes wait-breathe { 50% { opacity: 0.6; } }
 .timer.low .timer-fill { background: linear-gradient(#ff6b5e, #d8322f); animation: low-pulse 0.3s ease-in-out infinite alternate; }
 .timer.low .timer-icon { animation: tick 0.3s ease-in-out infinite alternate; }
 @keyframes low-pulse { to { filter: brightness(1.18); } }

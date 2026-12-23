@@ -79,6 +79,14 @@ async function restartTimer(page) {
     document.dispatchEvent(new Event('visibilitychange'));
   });
 }
+/** fraction of the timer bar that is filled */
+const timerFill = (page) => page.evaluate(() => document.querySelector('.timer-fill').getBoundingClientRect().width / document.querySelector('.timer-track').getBoundingClientRect().width);
+/** the level is on screen but the countdown has not started */
+async function expectWaiting(page, label, ms = 2000) {
+  await sleep(ms);
+  const fill = await timerFill(page);
+  check(`${label}: timer waits for the first tap (full, not running)`, fill > 0.99 && (await page.locator('.timer.waiting').count()) === 1 && (await page.locator('.modal-over').count()) === 0, `fill=${fill.toFixed(3)} after ${ms}ms`);
+}
 const text = (page, sel) => page.locator(sel).first().innerText();
 const chicks = async (page) => Number((await text(page, '.cp-count')).split('/')[0]);
 const book = async (page) => Number(await text(page, '.pill-btn span'));
@@ -104,6 +112,8 @@ await page.waitForSelector('.grid .cell .tile');
 let board = await readBoard(page);
 check('grid has 36 cells, all primary at round start', board.length === 36 && board.every((t) => t.kind === 'primary'));
 check('round 1, crown 0, book 0', (await text(page, '.pill-round')) === 'RONDE 1' && (await crown(page)) === 0 && (await book(page)) === 0);
+await expectWaiting(page, 'MAIN');
+check('hint tells the player the clock starts on first tap', (await page.locator('.sel-empty').innerText()).includes('huruf pertama'));
 await page.screenshot({ path: `${OUT}/02-start.png` });
 
 // ------------------------------------------------------ layout / no scroll
@@ -283,6 +293,10 @@ check('LANJUTKAN: round 2 with 36 primary', (await text(page, '.pill-round')) ==
 check('book kept across rounds', (await book(page)) === bookAfterRound);
 
 // --------------------------------------------------- game over by timer
+await expectWaiting(page, 'LANJUTKAN');
+await tapCell(page, 0);
+await sleep(150);
+check('first tap starts the countdown', (await page.locator('.timer.waiting').count()) === 0 && (await timerFill(page)) < 0.995);
 await sleep(TIMER_MS + 300);
 check('game over modal when timer runs out', (await page.locator('.modal-over').count()) === 1);
 await page.screenshot({ path: `${OUT}/08-game-over.png` });
@@ -295,6 +309,7 @@ check('game over restored after refresh', true);
 await page.locator('.modal-over .btn-primary').tap();
 await sleep(150);
 check('ULANGI RONDE: same round, 36 primary', (await text(page, '.pill-round')) === 'RONDE 2' && (await readBoard(page)).every((t) => t.kind === 'primary'));
+await expectWaiting(page, 'ULANGI RONDE', 1500);
 
 // --------------------------------------------- restore mid-round on reload
 await freshTimer(page);

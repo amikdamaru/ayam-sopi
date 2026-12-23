@@ -38,12 +38,14 @@ function fakeClock() {
   };
 }
 
-async function makeStore({ storage, clock = fakeClock() } = {}) {
+async function makeStore({ storage, clock = fakeClock(), kick = true } = {}) {
   storage = storage ?? createMemoryStorage();
   const timer = createTimer({ now: clock.now, schedule: clock.schedule, cancel: clock.cancel });
   const store = createGameStore({ dictionary: dict, storage, timer, generator: gen });
   await store.init();
   store.start();
+  // like a player: the first tap starts the countdown (tile taken back right away)
+  if (kick && store.getState().status === 'playing') { const id = store.getState().tiles[0].id; store.select(id); store.deselect(id); }
   return { store, timer, clock, storage };
 }
 
@@ -367,6 +369,50 @@ describe('store gameplay', () => {
     const old = events.find((e) => e.type === 'accepted').chicks;
     old.forEach((c) => expect(store.chickArrived(c.id)).toBe(false));
     expect(store.getState().chicksCollected).toBe(0);
+  });
+});
+
+describe('timer waits for the first tap at the start of a level', () => {
+  it('MAIN: full bar, not running, no game over until a tile is tapped', async () => {
+    const { store, timer, clock } = await makeStore({ kick: false });
+    expect(store.getState().waitingForTap).toBe(true);
+    expect(timer.isRunning()).toBe(false);
+    expect(timer.getRemaining()).toBe(T);
+    clock.advance(T * 5);
+    expect(store.getState().status).toBe('playing');
+    store.select(store.getState().tiles[3].id);
+    expect(store.getState().waitingForTap).toBe(false);
+    expect(timer.isRunning()).toBe(true);
+    clock.advance(T + 1);
+    expect(store.getState().status).toBe('gameover');
+  });
+
+  it('background while waiting keeps waiting; while running restarts full', async () => {
+    const { store, timer, clock } = await makeStore({ kick: false });
+    store.pause(); clock.advance(T * 2); store.resume();
+    expect(timer.isRunning()).toBe(false);
+    store.select(store.getState().tiles[0].id);
+    clock.advance(1000);
+    store.pause(); clock.advance(T * 2); store.resume();
+    expect(timer.isRunning()).toBe(true);
+    expect(timer.getRemaining()).toBe(T);
+  });
+
+  it('ULANGI RONDE and LANJUTKAN wait for the first tap again', async () => {
+    const { store, timer, clock } = await makeStore();
+    clock.advance(T + 1);
+    expect(store.getState().status).toBe('gameover');
+    store.restartRound();
+    expect(store.getState().waitingForTap).toBe(true);
+    clock.advance(T * 3);
+    expect(store.getState().status).toBe('playing');
+    // force a cleared round, then continue
+    store.__forceRoundForTest({ status: 'cleared' });
+    store.nextRound();
+    expect(store.getState().waitingForTap).toBe(true);
+    expect(timer.isRunning()).toBe(false);
+    clock.advance(T * 3);
+    expect(store.getState().status).toBe('playing');
   });
 });
 

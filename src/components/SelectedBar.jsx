@@ -7,7 +7,7 @@ const tap = (fn) => ({
   onClick: (e) => { if (e.detail === 0) fn(); }, // keyboard
 });
 
-export default function SelectedBar({ tiles, flyFrom, onDeselect, onSubmit, shakeKey, toast, disabled }) {
+export default function SelectedBar({ tiles, waiting, flyFrom, onDeselect, onSubmit, shakeKey, toast, disabled }) {
   const box = useRef(null);
   // a freshly picked tile starts at its grid cell and travels to its place in the bar
   useLayoutEffect(() => {
@@ -44,7 +44,9 @@ export default function SelectedBar({ tiles, flyFrom, onDeselect, onSubmit, shak
     <div className={`selected-bar ${shakeKey ? 'shake' : ''}`} key={shakeKey} ref={box}>
       {toast && <div className={`toast ${toast.tone}`} key={toast.key}>{toast.text}</div>}
       <div className="sel-tiles" style={{ '--n': Math.max(tiles.length, 4) }}>
-        {tiles.length === 0 && <div className="sel-empty">Ketuk huruf untuk menyusun kata</div>}
+        {tiles.length === 0 && (
+          <div className="sel-empty">{waiting ? 'Siapkan strategi — waktu mulai saat huruf pertama diketuk' : 'Ketuk huruf untuk menyusun kata'}</div>
+        )}
         {tiles.map((t) => (
           <button key={t.id} data-id={t.id} className="sel-tile" aria-label={`Kembalikan ${t.letter}`} {...tap(() => onDeselect(t.id))}>
             <img src={tileImage(t.kind, t.letter)} alt={t.letter} draggable={false} />
