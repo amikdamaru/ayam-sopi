@@ -1,0 +1,9 @@
+# For Apache/XAMPP hosting of the build (dist/)
+AddType application/manifest+json .webmanifest
+AddType text/plain .txt
+<Files "sw.js">
+  Header set Cache-Control "no-cache"
+</Files>
+<Files "index.html">
+  Header set Cache-Control "no-cache"
+</Files>

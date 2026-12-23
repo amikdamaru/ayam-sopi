@@ -30,7 +30,7 @@ function serviceWorkerPlugin() {
       const urls = [];
       for (const f of files.sort()) {
         const rel = path.relative(outDir, f).split(path.sep).join('/');
-        if (rel === 'sw.js') continue;
+        if (rel === 'sw.js' || rel.split('/').some((p) => p.startsWith('.'))) continue; // dotfiles (.htaccess) are not served
         hash.update(rel);
         hash.update(fs.readFileSync(f));
         urls.push(`./${rel}`);
