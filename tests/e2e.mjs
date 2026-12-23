@@ -4,6 +4,7 @@
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
 import { buildDictionary } from '../src/services/dictionary.js';
+import { TIMER_MS } from '../src/config.js';
 
 const URL_ = process.env.E2E_URL || 'http://127.0.0.1:4173/';
 const OUT = process.argv[2] || 'e2e-out';
@@ -270,7 +271,7 @@ check('LANJUTKAN: round 2 with 36 primary', (await text(page, '.pill-round')) ==
 check('book kept across rounds', (await book(page)) === bookAfterRound);
 
 // --------------------------------------------------- game over by timer
-await sleep(7300);
+await sleep(TIMER_MS + 300);
 check('game over modal when timer runs out', (await page.locator('.modal-over').count()) === 1);
 await page.screenshot({ path: `${OUT}/08-game-over.png` });
 check('game over: crown unchanged', (await crown(page)) === 1);
@@ -305,7 +306,7 @@ await page.evaluate(() => {
   Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
   document.dispatchEvent(new Event('visibilitychange'));
 });
-await sleep(7500);
+await sleep(TIMER_MS + 500);
 check('timer paused in background (no game over)', (await page.locator('.modal-over').count()) === 0);
 await page.evaluate(() => {
   Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });

@@ -15,7 +15,7 @@ export default function TimerBar({ timer }) {
       const rem = timer.getRemaining();
       const f = Math.max(0, Math.min(1, rem / timer.duration));
       if (fill.current) fill.current.style.transform = `scaleX(${f})`;
-      const low = rem < Math.min(2000, timer.duration * 0.3); // red warning near the end
+      const low = rem < Math.min(3000, timer.duration * 0.3); // red warning near the end
       if (low !== lastLow && wrap.current) { wrap.current.classList.toggle('low', low); lastLow = low; }
       raf = requestAnimationFrame(loop);
     };
