@@ -1,0 +1,7 @@
+# Apache/XAMPP: the project root holds the *source* index.html (only works with `npm run dev`).
+# Send visitors of this folder to the production build in dist/.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{REQUEST_URI} ^(.*/)$
+  RewriteRule ^$ %1dist/ [R=302,L]
+</IfModule>
