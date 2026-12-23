@@ -113,10 +113,29 @@ export default function Game({ store, audio, storageKind }) {
   const openPanel = (p) => { store.pause(); setPanel(p); };
   const closePanel = () => { setPanel(null); store.resume(); };
 
-  const onPick = useCallback((id) => {
-    if (store.select(id)) audio.play('tap', store.getState().selected.length - 1);
+  // source rects of freshly picked tiles: SelectedBar flies them in from the grid
+  const flyFrom = useRef(new Map());
+
+  const onDeselect = useCallback((id) => {
+    const st = store.getState();
+    const index = st.tiles.findIndex((t) => t.id === id);
+    const from = document.querySelector(`.sel-tile[data-id="${id}"]`)?.getBoundingClientRect();
+    if (!store.deselect(id)) return;
+    audio.play('untap');
+    const to = gridRef.current?.cellRect(index);
+    if (from && to) fx.current.flyTile({ tile: st.tiles[index], from, to });
   }, [store, audio]);
-  const onDeselect = useCallback((id) => { if (store.deselect(id)) audio.play('untap'); }, [store, audio]);
+
+  /** Grid tap: pick a tile, or return it if it is already in the selected section. */
+  const onPick = useCallback((id) => {
+    if (store.getState().selected.includes(id)) { onDeselect(id); return; }
+    const index = store.getState().tiles.findIndex((t) => t.id === id);
+    const rect = gridRef.current?.cellRect(index);
+    if (store.select(id)) {
+      if (rect) flyFrom.current.set(id, rect);
+      audio.play('tap', store.getState().selected.length - 1);
+    }
+  }, [store, audio, onDeselect]);
   const onSubmit = useCallback(() => { store.submit(); }, [store]);
 
   const byId = useMemo(() => new Map(s.tiles.map((t) => [t.id, t])), [s.tiles]);
@@ -129,7 +148,7 @@ export default function Game({ store, audio, storageKind }) {
       <Yard ref={yardRef} chicks={s.chicksCollected} expression={mother.expr} exprKey={mother.key} />
       <ChickProgress collected={s.chicksCollected} />
       <TimerBar timer={store.getTimer()} />
-      <SelectedBar tiles={selectedTiles} onDeselect={onDeselect} onSubmit={onSubmit} shakeKey={shakeKey} toast={toast} disabled={locked} />
+      <SelectedBar tiles={selectedTiles} flyFrom={flyFrom} onDeselect={onDeselect} onSubmit={onSubmit} shakeKey={shakeKey} toast={toast} disabled={locked} />
       <Grid ref={gridRef} tiles={s.tiles} selected={s.selected} spawned={spawned} onPick={onPick} locked={locked} />
       <div className="fx-layer" ref={fxLayer} aria-hidden="true" />
 

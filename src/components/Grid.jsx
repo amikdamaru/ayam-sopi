@@ -6,7 +6,7 @@ const Tile = memo(function Tile({ tile, picked, rise, onPick }) {
   return (
     <button
       className={`tile ${tile.kind} ${picked ? 'picked' : ''} ${rise ? 'rise' : ''}`}
-      aria-label={`${tile.letter}${tile.kind === 'primary' ? '' : ' (ungu)'}`}
+      aria-label={`${tile.letter}${tile.kind === 'primary' ? '' : ' (ungu)'}${picked ? ' — ketuk untuk mengembalikan' : ''}`}
       aria-pressed={picked}
       onPointerDown={(e) => { if (e.button === 0 || e.pointerType !== 'mouse') { e.preventDefault(); pick(); } }}
       onClick={(e) => { if (e.detail === 0) pick(); }}
@@ -26,7 +26,7 @@ const Grid = forwardRef(function Grid({ tiles, selected, spawned, onPick, locked
   return (
     <div className={`grid ${locked ? 'locked' : ''}`} role="grid" aria-label="Papan huruf">
       {tiles.map((t, i) => (
-        <div className="cell" key={i} ref={(el) => (cells.current[i] = el)}>
+        <div className={`cell ${sel.has(t.id) ? 'vacant' : ''}`} key={i} ref={(el) => (cells.current[i] = el)}>
           <Tile key={t.id} tile={t} picked={sel.has(t.id)} rise={spawned.has(t.id)} onPick={onPick} />
         </div>
       ))}

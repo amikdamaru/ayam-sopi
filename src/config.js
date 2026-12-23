@@ -2,7 +2,7 @@ export const GRID_COLS = 6;
 export const GRID_ROWS = 6;
 export const GRID_SIZE = GRID_COLS * GRID_ROWS; // 36
 export const PRIMARY_TOTAL = GRID_SIZE; // 36 primary tiles = 36 chicks
-export const TIMER_MS = 12000;
+export const TIMER_MS = 17000;
 export const MIN_WORD_LENGTH = 3;
 export const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 

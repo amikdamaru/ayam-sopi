@@ -122,13 +122,14 @@ let sel = await page.$$eval('.sel-tile img', (a) => a.map((i) => i.alt));
 check('free selection follows tap order (no adjacency)', sel.join('') === board[35].letter + board[0].letter + board[17].letter, sel.join(''));
 await tapCell(page, 0);
 sel = await page.$$eval('.sel-tile img', (a) => a.map((i) => i.alt));
-check('picked tile cannot be picked again', sel.length === 3);
+// tapping the ghost of a picked tile in the grid returns it (tap at 0 above already did)
+check('tap on picked tile in grid returns it, order kept', sel.join('') === board[35].letter + board[17].letter, sel.join(''));
+board = await readBoard(page);
+check('picked tile shows as faint ghost, returned tile is full again', !board[0].picked && board[35].picked &&
+  (await page.locator('.grid .cell').nth(35).evaluate((c) => c.classList.contains('vacant') && Number(getComputedStyle(c.querySelector('img')).opacity) < 0.3)));
 await page.locator('.sel-tile').nth(1).tap();
 sel = await page.$$eval('.sel-tile img', (a) => a.map((i) => i.alt));
-check('tap in selected section returns tile, order kept', sel.join('') === board[35].letter + board[17].letter);
-board = await readBoard(page);
-check('returned tile is back in grid (not picked)', !board[0].picked && board[35].picked);
-await page.locator('.sel-tile').nth(0).tap();
+check('tap in selected section returns tile', sel.join('') === board[35].letter, sel.join(''));
 await page.locator('.sel-tile').nth(0).tap();
 
 // ---------------------------------------------------------- empty submit

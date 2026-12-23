@@ -422,22 +422,21 @@ img { -webkit-user-drag: none; }
   height: 100%;
   display: block;
   pointer-events: none;
-  transition: transform 0.1s ease, filter 0.15s ease;
+  /* returning: wait for the flying tile to land, then fill the cell again */
+  transition: transform 0.12s ease, opacity 0.1s ease 0.13s, filter 0.1s ease 0.13s;
 }
 .tile:active img { transform: scale(0.9); }
-.tile.picked { z-index: 2; cursor: default; }
+/* picked: the letter has moved to the selected section; only a faint ghost stays */
 .tile.picked img {
-  transform: scale(1.08);
-  filter: drop-shadow(0 0 1.2px #c25a00) drop-shadow(0 0 1.2px #c25a00) drop-shadow(0 0 5px rgba(255, 186, 30, 0.95));
-  animation: pick-pop 0.22s cubic-bezier(.3, 1.6, .5, 1);
+  opacity: 0.1;
+  transform: scale(0.86);
+  filter: grayscale(1);
+  transition: transform 0.12s ease, opacity 0.12s ease, filter 0.12s ease;
 }
-.tile.secondary.picked img {
-  filter: drop-shadow(0 0 1.2px #6a33c2) drop-shadow(0 0 1.2px #6a33c2) drop-shadow(0 0 5px rgba(170, 120, 255, 0.95));
-}
-@keyframes pick-pop {
-  0% { transform: scale(0.88); }
-  60% { transform: scale(1.14); }
-  100% { transform: scale(1.08); }
+.cell.vacant {
+  background: rgba(235, 201, 160, 0.22);
+  outline: 2.5px dashed rgba(165, 82, 27, 0.4);
+  outline-offset: -4px;
 }
 .tile.rise img { animation: rise-in 0.32s cubic-bezier(.25, 1.4, .5, 1) 0.3s both; }
 @keyframes rise-in {
@@ -466,6 +465,7 @@ img { -webkit-user-drag: none; }
   100% { transform: scale(0.15) rotate(30deg); opacity: 0; }
 }
 .fx-particle { position: fixed; will-change: transform, opacity; }
+.fx-tile { position: fixed; will-change: transform; z-index: 550; }
 .fx-chick {
   position: fixed;
   will-change: transform, opacity;

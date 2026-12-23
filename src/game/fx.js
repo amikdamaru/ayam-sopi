@@ -121,7 +121,28 @@ export function createFx(layer) {
     later(() => { arrive(); if (live.has(wrap)) drop(wrap); }, delay + duration + 800);
   }
 
+  /** A letter tile travelling between the selected section and its grid cell. */
+  function flyTile({ tile, from, to, duration = 170 }) {
+    if (!tile || reduced) return;
+    const el = track(document.createElement('img'));
+    el.src = tileImage(tile.kind, tile.letter);
+    el.className = 'fx-tile';
+    el.draggable = false;
+    Object.assign(el.style, { left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px`, height: `${to.height}px` });
+    layer.appendChild(el);
+    const dx = from.left + from.width / 2 - (to.left + to.width / 2);
+    const dy = from.top + from.height / 2 - (to.top + to.height / 2);
+    const s = from.width / to.width;
+    const a = el.animate(
+      [{ transform: `translate(${dx}px, ${dy}px) scale(${s})` }, { transform: 'none' }],
+      { duration, easing: 'cubic-bezier(.3,.8,.4,1)', fill: 'forwards' },
+    );
+    a.onfinish = () => drop(el);
+    later(() => { if (live.has(el)) drop(el); }, duration + 300);
+  }
+
   return {
+    flyTile,
     breakTiles(list) {
       list.forEach(({ rect, tile }, i) => rect && breakTile(rect, tile, i * 25));
     },

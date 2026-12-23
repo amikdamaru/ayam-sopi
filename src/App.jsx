@@ -91,7 +91,7 @@ export default function App() {
           <button className="btn btn-primary btn-big" onClick={start} autoFocus>
             {info.restored && info.status === 'playing' ? `LANJUT RONDE ${info.round}` : 'MAIN'}
           </button>
-          <p className="how">Ketuk huruf untuk menyusun kata (min. 3 huruf, minimal 1 huruf kuning), lalu tekan ➜. Waktu 12 detik per kata!</p>
+          <p className="how">Ketuk huruf untuk menyusun kata (min. 3 huruf, minimal 1 huruf kuning), lalu tekan ➜. Waktu 17 detik per kata!</p>
         </>
       ) : (
         <>
